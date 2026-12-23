@@ -1,13 +1,44 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>boutique-ts</title>
+    <title>Mini-boutique</title>
   </head>
   <body>
-    <div id="app"></div>
+    <header class="entete">
+      <h1>Mini-boutique</h1>
+      <p>Panier :<span id="Compteur">0</span>articles</p>
+    </header>
+    <main class="page">
+      <section>   
+      <div id="catalogue"></div>
+      <div class="filtres">
+        <input type="search" name="" id="recherche" placeholder="Rechercher un produit">
+        <select name="" id="filtre-categorie"></select>
+        <option value="toutes">toutes</option>
+        <option value="vetements">vetements</option>
+        <option value="chaussures">chaussures</option>s
+        <option value="accessoires">accessoires</option>
+        <option value="maison">maison</option>
+      </div>
+      <div id="catalogue" class="grille">
+
+      </div>
+
+      <aside class="panier">
+        <h2>Mon panier</h2>
+        <ul id="lignes-panier"></ul>
+        <p class="total"> 
+          Total : <strong id="total">0F CFA</strong>
+        </p>
+      </aside>
+    </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 -Ndeye Deguene wade</p>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
