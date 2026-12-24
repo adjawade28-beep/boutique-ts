@@ -52,3 +52,4 @@ function afficherCatalogue(): void {
 }
 
 afficherCatalogue();
+
