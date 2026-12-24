@@ -50,11 +50,6 @@ function creerCarte(produit: Produit): HTMLElement {
   return carte;
 }
 
-function afficherCatalogue(): void {
-  const cartes = catalogue.map(creerCarte);
-  zoneCatalogue.replaceChildren(...cartes);
-}
-
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
 
@@ -79,6 +74,44 @@ function afficherPanier(): void {
   zoneTotal.textContent = formatPrix(totalPanier(panier));
   Compteur.textContent = String(nombreArticles(panier));
 }
+
+function produitsAffiches(): Produit[] {
+  const categorieChoisie = filtreCategorie.value;
+  const recherche = champRecherche.value.trim().toLowerCase();
+
+  return catalogue.filter((produit) => {
+    const correspondCategorie =
+      categorieChoisie === "toutes" || produit.categorie === categorieChoisie;
+
+    const correspondRecherche = produit.nom
+      .toLowerCase()
+      .includes(recherche);
+
+    return correspondCategorie && correspondRecherche;
+  });
+}
+
+function afficherCatalogue(): void {
+  const produits = produitsAffiches();
+
+  if (produits.length === 0) {
+    const messageVide = document.createElement("p");
+    messageVide.textContent = "Aucun produit ne correspond à votre recherche.";
+    zoneCatalogue.replaceChildren(messageVide);
+    return;
+  }
+
+  const cartes = produits.map(creerCarte);
+  zoneCatalogue.replaceChildren(...cartes);
+}
+
+champRecherche.addEventListener("input", () => {
+  afficherCatalogue();
+});
+
+filtreCategorie.addEventListener("change", () => {
+  afficherCatalogue();
+});
 
 afficherCatalogue();
 afficherPanier();
