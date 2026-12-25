@@ -6,9 +6,11 @@ import {
   ajouterAuPanier,
   retirerDuPanier,
   nombreArticles,
-  totalPanier,
   quantiteDans,
   changerQuantite,
+  codeValide,
+  resumeCommande,
+  CODE_PROMO,
 } from "./Panier";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -21,6 +23,9 @@ function trouver<T extends HTMLElement>(selecteur: string): T {
 
 const zoneCatalogue = trouver<HTMLDivElement>("#catalogue");
 const listePanier = trouver<HTMLUListElement>("#lignes-panier");
+const zoneSousTotal = trouver<HTMLElement>("#sous-total");
+const zoneRemise = trouver<HTMLElement>("#remise");
+const zoneLivraison = trouver<HTMLElement>("#livraison");
 const zoneTotal = trouver<HTMLElement>("#total");
 const Compteur = trouver<HTMLSpanElement>("#Compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
@@ -28,9 +33,13 @@ const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 const choixTri = trouver<HTMLSelectElement>("#tri");
 const panierVide = trouver<HTMLParagraphElement>("#panier-vide");
 const btnVider = trouver<HTMLButtonElement>("#vider-panier");
+const formPromo = trouver<HTMLFormElement>("#form-promo");
+const inputPromo = trouver<HTMLInputElement>("#code-promo");
+const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
 
 let panier: LignePanier[] = [];
 let triActuel: Tri = "aucun";
+let codeActuel = "";
 
 function creerCarte(produit: Produit): HTMLElement {
   const carte = document.createElement("article");
@@ -121,8 +130,16 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
 function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
-  zoneTotal.textContent = formatPrix(totalPanier(panier));
   Compteur.textContent = String(nombreArticles(panier));
+
+  const resume = resumeCommande(panier, codeActuel);
+  zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+  zoneRemise.textContent = formatPrix(resume.remise);
+  zoneLivraison.textContent =
+    resume.sousTotal > 0 && resume.livraison === 0
+      ? "Offerte"
+      : formatPrix(resume.livraison);
+  zoneTotal.textContent = formatPrix(resume.total);
 
   const estVide = panier.length === 0;
   panierVide.hidden = !estVide;
@@ -176,9 +193,27 @@ choixTri.addEventListener("change", () => {
   }
 });
 
+formPromo.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const saisie = inputPromo.value.trim();
+
+  if (codeValide(saisie)) {
+    codeActuel = saisie;
+    messagePromo.textContent = `Code ${CODE_PROMO} appliqué : 10% de remise.`;
+  } else {
+    codeActuel = "";
+    messagePromo.textContent = "Code inconnu.";
+  }
+
+  afficherPanier();
+});
+
 btnVider.addEventListener("click", () => {
   if (confirm("Voulez-vous vraiment vider le panier ?")) {
     panier = [];
+    codeActuel = "";
+    inputPromo.value = "";
+    messagePromo.textContent = "";
     afficherPanier();
     afficherCatalogue();
   }

@@ -34,15 +34,27 @@
         <div id="catalogue" class="grille"></div>
       </section>
 
-      <aside class="panier">
+            <aside class="panier">
         <h2>Mon panier</h2>
         <p id="panier-vide">Votre panier est vide.</p>
         <ul id="lignes-panier"></ul>
-        <p class="total">
-          Total : <strong id="total">0 F CFA</strong>
-        </p>
+
+        <form id="form-promo">
+          <input type="text" id="code-promo" placeholder="Code promo" />
+          <button type="submit">Appliquer</button>
+        </form>
+        <p id="message-promo"></p>
+
+        <div class="resume-commande">
+          <p>Sous-total : <span id="sous-total">0 F CFA</span></p>
+          <p>Remise : <span id="remise">0 F CFA</span></p>
+          <p>Livraison : <span id="livraison">0 F CFA</span></p>
+          <p class="total">Total : <strong id="total">0 F CFA</strong></p>
+        </div>
+
         <button id="vider-panier" type="button" disabled>Vider le panier</button>
       </aside>
+
 
     </main>
     <footer>
