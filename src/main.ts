@@ -1,5 +1,11 @@
 import "./style.css";
-import { formatPrix, estTri, trierProduits } from "./Outils";
+import {
+  formatPrix,
+  estTri,
+  trierProduits,
+  panierVersTexte,
+  texteVersPanier,
+} from "./Outils";
 import { catalogue } from "./catalogue";
 import type { Produit, LignePanier, Tri } from "./types";
 import {
@@ -12,6 +18,8 @@ import {
   resumeCommande,
   CODE_PROMO,
 } from "./Panier";
+
+const CLE_STORAGE = "boutique-panier";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -37,7 +45,10 @@ const formPromo = trouver<HTMLFormElement>("#form-promo");
 const inputPromo = trouver<HTMLInputElement>("#code-promo");
 const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
 
-let panier: LignePanier[] = [];
+let panier: LignePanier[] = texteVersPanier(
+  localStorage.getItem(CLE_STORAGE),
+  catalogue
+);
 let triActuel: Tri = "aucun";
 let codeActuel = "";
 
@@ -129,6 +140,8 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 }
 
 function afficherPanier(): void {
+  localStorage.setItem(CLE_STORAGE, panierVersTexte(panier));
+
   listePanier.replaceChildren(...panier.map(creerLignePanier));
   Compteur.textContent = String(nombreArticles(panier));
 
