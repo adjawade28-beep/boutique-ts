@@ -2,7 +2,13 @@ import "./style.css";
 import { formatPrix } from "./Outils";
 import { catalogue } from "./catalogue";
 import type { Produit, LignePanier } from "./types";
-import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier } from "./Panier";
+import {
+  ajouterAuPanier,
+  retirerDuPanier,
+  nombreArticles,
+  totalPanier,
+  quantiteDans,
+} from "./Panier";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -34,21 +40,37 @@ function creerCarte(produit: Produit): HTMLElement {
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
 
+  const infoStock = document.createElement("p");
+  infoStock.className = "stock";
+
   const bouton = document.createElement("button");
   bouton.type = "button";
 
+  const qteDansPanier = quantiteDans(panier, produit.id);
+  const reste = produit.stock - qteDansPanier;
+
   if (produit.stock === 0) {
+    infoStock.textContent = "Rupture de stock";
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
+  } else if (reste === 0) {
+    infoStock.textContent = "Tout le stock est dans votre panier";
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
   } else {
+    infoStock.textContent =
+      reste <= 3
+        ? `Plus que ${reste} disponible(s)`
+        : `En stock : ${reste}`;
     bouton.textContent = "Ajouter au panier";
     bouton.addEventListener("click", () => {
       panier = ajouterAuPanier(panier, produit);
       afficherPanier();
+      afficherCatalogue();
     });
   }
 
-  carte.append(titre, prix, bouton);
+  carte.append(titre, prix, infoStock, bouton);
   return carte;
 }
 
@@ -65,6 +87,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   boutonRetirer.addEventListener("click", () => {
     panier = retirerDuPanier(panier, ligne.produit.id);
     afficherPanier();
+    afficherCatalogue();
   });
 
   li.append(texte, boutonRetirer);
@@ -123,6 +146,7 @@ btnVider.addEventListener("click", () => {
   if (confirm("Voulez-vous vraiment vider le panier ?")) {
     panier = [];
     afficherPanier();
+    afficherCatalogue();
   }
 });
 
